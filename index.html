@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL 2025 — Class Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:     #050811;
+      --card:   #0A0F1E;
+      --border: rgba(255,255,255,0.06);
+      --mi:    #004BA0; --mi2:  #005FCC;   --mi-glow: rgba(0,95,204,0.5);
+      --csk:   #F5A800; --csk2: #FFD140;   --csk-glow: rgba(255,209,64,0.45);
+      --rcb:   #C8102E; --rcb2: #E8213E;   --rcb-glow: rgba(232,33,62,0.5);
+      --kkr:   #3A225D; --kkr2: #7B5EA7;   --kkr-glow: rgba(123,94,167,0.5);
+      --srh:   #F26522; --srh2: #FF8C42;   --srh-glow: rgba(255,140,66,0.5);
+      --dc:    #0078BC; --dc2:  #00C3FF;   --dc-glow: rgba(0,195,255,0.45);
+      --pbks:  #ED1B24; --pbks2:#FF3B44;   --pbks-glow: rgba(255,59,68,0.45);
+      --rr:    #E91E8C; --rr2:  #FF3DAD;   --rr-glow: rgba(255,61,173,0.45);
+      --lsg:   #4A90D9; --lsg2: #6AAFF5;   --lsg-glow: rgba(106,175,245,0.45);
+      --gt:    #1A6B5A; --gt2:  #27A884;   --gt-glow: rgba(39,168,132,0.45);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: #fff;
+      min-height: 100vh;
+      padding: 0 20px 100px;
+      overflow-x: hidden;
+    }
+
+    /* ── Canvas background ── */
+    #bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Scanlines overlay ── */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px
+      );
+    }
+
+    .wrapper { position: relative; z-index: 2; max-width: 960px; margin: 0 auto; }
+
+    /* ── Hero header ── */
+    .hero {
+      padding: 60px 0 44px;
+      text-align: center;
+      animation: heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .season-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px; letter-spacing: 0.2em; color: #4B5563;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 5px 14px; border-radius: 2px;
+      margin-bottom: 24px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 8px #EF4444;
+      animation: blink 1.1s infinite;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(64px, 12vw, 110px);
+      line-height: 0.88;
+      letter-spacing: 0.04em;
+      color: #fff;
+      position: relative;
+    }
+    h1 .ipl { display: block; color: var(--csk); position: relative; }
+    h1 .ipl::after {
+      content: 'IPL';
+      position: absolute; inset: 0;
+      color: var(--rcb);
+      clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+      transform: translate(3px, 2px);
+      opacity: 0.5;
+    }
+    h1 .vote { display: block; }
+
+    .tagline {
+      margin-top: 16px;
+      font-size: 15px; font-weight: 400;
+      color: #374151; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Ticker ── */
+    .ticker-wrap {
+      overflow: hidden; white-space: nowrap;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.02);
+      padding: 8px 0;
+      margin-bottom: 44px;
+    }
+    .ticker-inner {
+      display: inline-flex; gap: 48px;
+      animation: ticker 22s linear infinite;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px; letter-spacing: 0.14em;
+      color: #374151;
+    }
+    .ticker-inner span { color: var(--csk); }
+
+    /* ── Teams grid ── */
+    .teams {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 700px) { .teams { grid-template-columns: repeat(2,1fr); } }
+
+    .team-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 10px 18px;
+      cursor: pointer;
+      text-align: center;
+      overflow: hidden;
+      animation: cardIn 0.6s cubic-bezier(0.16,1,0.3,1) both;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* stagger */
+    .team-card:nth-child(1)  { animation-delay: .04s }
+    .team-card:nth-child(2)  { animation-delay: .08s }
+    .team-card:nth-child(3)  { animation-delay: .12s }
+    .team-card:nth-child(4)  { animation-delay: .16s }
+    .team-card:nth-child(5)  { animation-delay: .20s }
+    .team-card:nth-child(6)  { animation-delay: .24s }
+    .team-card:nth-child(7)  { animation-delay: .28s }
+    .team-card:nth-child(8)  { animation-delay: .32s }
+    .team-card:nth-child(9)  { animation-delay: .36s }
+    .team-card:nth-child(10) { animation-delay: .40s }
+
+    /* top glow stripe */
+    .team-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      transition: height 0.2s, opacity 0.2s;
+    }
+    /* inner radial */
+    .team-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: inherit;
+    }
+    .team-card:hover::after { opacity: 1; }
+    .team-card:hover::before { height: 3px; }
+
+    /* team-specific colours */
+    .team-card.mi   { --tc: #005FCC; --tg: var(--mi-glow); }
+    .team-card.csk  { --tc: #FFD140; --tg: var(--csk-glow); }
+    .team-card.rcb  { --tc: #E8213E; --tg: var(--rcb-glow); }
+    .team-card.kkr  { --tc: #7B5EA7; --tg: var(--kkr-glow); }
+    .team-card.srh  { --tc: #FF8C42; --tg: var(--srh-glow); }
+    .team-card.dc   { --tc: #00C3FF; --tg: var(--dc-glow); }
+    .team-card.pbks { --tc: #FF3B44; --tg: var(--pbks-glow); }
+    .team-card.rr   { --tc: #FF3DAD; --tg: var(--rr-glow); }
+    .team-card.lsg  { --tc: #6AAFF5; --tg: var(--lsg-glow); }
+    .team-card.gt   { --tc: #27A884; --tg: var(--gt-glow); }
+
+    .team-card::before { background: var(--tc); }
+    .team-card::after  { background: radial-gradient(ellipse at 50% 0%, var(--tg) 0%, transparent 70%); }
+    .team-card:hover   {
+      border-color: var(--tc);
+      box-shadow: 0 0 30px var(--tg), 0 10px 40px rgba(0,0,0,0.6);
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .team-card.voted { opacity: 0.25; pointer-events: none; transform: none !important; filter: grayscale(0.5); }
+    .team-card.my-pick { opacity: 1 !important; pointer-events: none; }
+    .team-card.my-pick .picked-badge { display: flex; }
+
+    .picked-badge {
+      display: none;
+      position: absolute; top: 8px; right: 8px;
+      background: var(--tc);
+      color: #000;
+      font-family: 'Space Mono', monospace;
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 6px; border-radius: 2px;
+    }
+
+    .team-emoji {
+      font-size: 30px; margin-bottom: 10px;
+      display: block;
+      filter: drop-shadow(0 0 8px var(--tc));
+      transition: transform 0.2s;
+    }
+    .team-card:hover .team-emoji { transform: scale(1.2) rotate(-5deg); }
+
+    .team-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; letter-spacing: 0.08em;
+      display: block; margin-bottom: 2px;
+      color: var(--tc);
+      position: relative; z-index: 1;
+    }
+    .team-full {
+      font-size: 9px; color: #374151;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block; line-height: 1.3;
+      position: relative; z-index: 1;
+    }
+
+    .vote-btn {
+      margin-top: 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.5);
+      border-radius: 4px; padding: 5px 10px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      position: relative; z-index: 1;
+    }
+    .team-card:hover .vote-btn {
+      background: var(--tc);
+      border-color: var(--tc);
+      color: #000;
+    }
+
+    /* ── Results panel ── */
+    .results-panel {
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      animation: cardIn 0.7s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .results-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,209,64,0.4), transparent);
+    }
+
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .results-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px; letter-spacing: 0.2em;
+      text-transform: uppercase; color: #374151;
+    }
+    .total-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; color: var(--csk);
+      letter-spacing: 0.08em;
+    }
+
+    .result-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.2s;
+    }
+    .result-row:last-of-type { border-bottom: none; }
+    .result-row.leading .result-tag { box-shadow: 0 0 10px var(--tc); }
+    .result-row.leading .bar-fill { box-shadow: 0 0 12px var(--tc); }
+
+    .result-tag {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px; letter-spacing: 0.1em;
+      min-width: 42px; text-align: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 4px; padding: 2px 6px;
+      color: var(--tc);
+    }
+
+    .bar-track {
+      flex: 1; height: 6px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; width: 0%;
+      border-radius: 99px;
+      background: var(--tc);
+      transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+    }
+    .bar-fill::after {
+      content: '';
+      position: absolute; top: 0; right: 0; bottom: 0; width: 20px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+      border-radius: 99px;
+    }
+
+    .result-pct {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px; color: #374151;
+      min-width: 36px; text-align: right;
+    }
+    .result-count {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px; min-width: 28px;
+      text-align: right; color: var(--tc);
+      line-height: 1;
+    }
+
+    /* per-team bar colours */
+    .result-row.mi   { --tc: #60A5FA; }
+    .result-row.csk  { --tc: #FFD140; }
+    .result-row.rcb  { --tc: #F87171; }
+    .result-row.kkr  { --tc: #A78BFA; }
+    .result-row.srh  { --tc: #FB923C; }
+    .result-row.dc   { --tc: #38BDF8; }
+    .result-row.pbks { --tc: #FCA5A5; }
+    .result-row.rr   { --tc: #F9A8D4; }
+    .result-row.lsg  { --tc: #93C5FD; }
+    .result-row.gt   { --tc: #6EE7B7; }
+
+    /* ── Confetti ── */
+    .confetti-piece {
+      position: fixed;
+      width: 8px; height: 8px;
+      border-radius: 1px;
+      pointer-events: none;
+      z-index: 999;
+      animation: confettiFall var(--dur, 0.9s) cubic-bezier(0.25,0.46,0.45,0.94) var(--delay,0s) both;
+    }
+
+    /* ── Vote toast ── */
+    .vote-toast {
+      position: fixed;
+      top: 24px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #111827;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px; font-weight: 600; letter-spacing: 0.04em;
+      color: #fff;
+      z-index: 1000;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0;
+      white-space: nowrap;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .vote-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .vote-toast .team-colour { font-weight: 700; }
+
+    /* ── Animations ── */
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translate(var(--tx,0), 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx,0), 180px) rotate(var(--rot,360deg)) scale(0.5); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; }
+      50%       { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="wrapper">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="season-tag">
+        <span class="live-dot"></span>
+        CLASS POLL &nbsp;·&nbsp; IPL 2025
+      </div>
+      <h1>
+        <span class="ipl">IPL</span>
+        <span class="vote">VOTE</span>
+      </h1>
+      <p class="tagline">Pick your champion. Make it count.</p>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker-inner">
+        <span>🏏 CSK</span> vs <span>🎯 RCB</span> &nbsp;|&nbsp;
+        <span>⚔️ KKR</span> vs <span>⚡ MI</span> &nbsp;|&nbsp;
+        <span>🌟 SRH</span> vs <span>🏟️ DC</span> &nbsp;|&nbsp;
+        <span>🥊 PBKS</span> vs <span>🏆 RR</span> &nbsp;|&nbsp;
+        <span>🤾 LSG</span> vs <span>🎖️ GT</span> &nbsp;|&nbsp;
+        WHO LIFTS THE TROPHY? &nbsp;&nbsp;&nbsp;
+        <span>🏏 CSK</span> vs <span>🎯 RCB</span> &nbsp;|&nbsp;
+        <span>⚔️ KKR</span> vs <span>⚡ MI</span> &nbsp;|&nbsp;
+        <span>🌟 SRH</span> vs <span>🏟️ DC</span> &nbsp;|&nbsp;
+        <span>🥊 PBKS</span> vs <span>🏆 RR</span> &nbsp;|&nbsp;
+        <span>🤾 LSG</span> vs <span>🎖️ GT</span> &nbsp;|&nbsp;
+        WHO LIFTS THE TROPHY?
+      </div>
+    </div>
+
+    <!-- Team cards -->
+    <div class="teams">
+      <div class="team-card mi"   onclick="vote('MI',  this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">⚡</span>
+        <span class="team-name">MI</span>
+        <span class="team-full">Mumbai Indians</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card csk"  onclick="vote('CSK', this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🏅</span>
+        <span class="team-name">CSK</span>
+        <span class="team-full">Chennai Super Kings</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card rcb"  onclick="vote('RCB', this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🎯</span>
+        <span class="team-name">RCB</span>
+        <span class="team-full">Royal Challengers Bengaluru</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card kkr"  onclick="vote('KKR', this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">⚔️</span>
+        <span class="team-name">KKR</span>
+        <span class="team-full">Kolkata Knight Riders</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card srh"  onclick="vote('SRH', this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🌟</span>
+        <span class="team-name">SRH</span>
+        <span class="team-full">Sunrisers Hyderabad</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card dc"   onclick="vote('DC',  this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🏟️</span>
+        <span class="team-name">DC</span>
+        <span class="team-full">Delhi Capitals</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card pbks" onclick="vote('PBKS',this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🥊</span>
+        <span class="team-name">PBKS</span>
+        <span class="team-full">Punjab Kings</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card rr"   onclick="vote('RR',  this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🏆</span>
+        <span class="team-name">RR</span>
+        <span class="team-full">Rajasthan Royals</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card lsg"  onclick="vote('LSG', this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🤾</span>
+        <span class="team-name">LSG</span>
+        <span class="team-full">Lucknow Super Giants</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+      <div class="team-card gt"   onclick="vote('GT',  this)">
+        <div class="picked-badge">✓ MY PICK</div>
+        <span class="team-emoji">🎖️</span>
+        <span class="team-name">GT</span>
+        <span class="team-full">Gujarat Titans</span>
+        <button class="vote-btn">Vote ↑</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-panel">
+      <div class="results-header">
+        <span class="results-label">// Live Results</span>
+        <span class="total-badge"><span id="total-num">0</span> VOTES</span>
+      </div>
+
+      <div class="result-row mi"   id="row-MI">
+        <span class="result-tag">MI</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-MI"></div></div>
+        <span class="result-pct" id="pct-MI">0%</span>
+        <span class="result-count" id="count-MI">0</span>
+      </div>
+      <div class="result-row csk"  id="row-CSK">
+        <span class="result-tag">CSK</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-CSK"></div></div>
+        <span class="result-pct" id="pct-CSK">0%</span>
+        <span class="result-count" id="count-CSK">0</span>
+      </div>
+      <div class="result-row rcb"  id="row-RCB">
+        <span class="result-tag">RCB</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-RCB"></div></div>
+        <span class="result-pct" id="pct-RCB">0%</span>
+        <span class="result-count" id="count-RCB">0</span>
+      </div>
+      <div class="result-row kkr"  id="row-KKR">
+        <span class="result-tag">KKR</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-KKR"></div></div>
+        <span class="result-pct" id="pct-KKR">0%</span>
+        <span class="result-count" id="count-KKR">0</span>
+      </div>
+      <div class="result-row srh"  id="row-SRH">
+        <span class="result-tag">SRH</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-SRH"></div></div>
+        <span class="result-pct" id="pct-SRH">0%</span>
+        <span class="result-count" id="count-SRH">0</span>
+      </div>
+      <div class="result-row dc"   id="row-DC">
+        <span class="result-tag">DC</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-DC"></div></div>
+        <span class="result-pct" id="pct-DC">0%</span>
+        <span class="result-count" id="count-DC">0</span>
+      </div>
+      <div class="result-row pbks" id="row-PBKS">
+        <span class="result-tag">PBKS</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-PBKS"></div></div>
+        <span class="result-pct" id="pct-PBKS">0%</span>
+        <span class="result-count" id="count-PBKS">0</span>
+      </div>
+      <div class="result-row rr"   id="row-RR">
+        <span class="result-tag">RR</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-RR"></div></div>
+        <span class="result-pct" id="pct-RR">0%</span>
+        <span class="result-count" id="count-RR">0</span>
+      </div>
+      <div class="result-row lsg"  id="row-LSG">
+        <span class="result-tag">LSG</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-LSG"></div></div>
+        <span class="result-pct" id="pct-LSG">0%</span>
+        <span class="result-count" id="count-LSG">0</span>
+      </div>
+      <div class="result-row gt"   id="row-GT">
+        <span class="result-tag">GT</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-GT"></div></div>
+        <span class="result-pct" id="pct-GT">0%</span>
+        <span class="result-count" id="count-GT">0</span>
+      </div>
+    </div>
+
+  </div><!-- /wrapper -->
+
+  <!-- Toast -->
+  <div class="vote-toast" id="toast">🏏 Voted for <span class="team-colour" id="toast-team"></span>!</div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    /* ── Canvas particle background ── */
+    (function() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const COLORS = ['rgba(0,95,204,', 'rgba(255,209,64,', 'rgba(232,33,62,', 'rgba(123,94,167,', 'rgba(255,140,66,'];
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x: Math.random() * 1920, y: Math.random() * 1080,
+          r: Math.random() * 1.5 + 0.3,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          c: COLORS[Math.floor(Math.random() * COLORS.length)],
+          a: Math.random() * 0.5 + 0.1
+        });
+      }
+
+      function drawFrame() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          p.x = (p.x + p.vx + W) % W;
+          p.y = (p.y + p.vy + H) % H;
+          ctx.beginPath();
+          ctx.arc(p.x * W / 1920, p.y * H / 1080, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.c + p.a + ')';
+          ctx.fill();
+        });
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    })();
+
+    /* ── Firebase ── */
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database().ref("votes");
+
+    const TEAMS = ['MI','CSK','RCB','KKR','SRH','DC','PBKS','RR','LSG','GT'];
+    const TEAM_COLORS = {
+      MI: '#60A5FA', CSK: '#FFD140', RCB: '#F87171', KKR: '#A78BFA',
+      SRH: '#FB923C', DC: '#38BDF8', PBKS: '#FCA5A5', RR: '#F9A8D4',
+      LSG: '#93C5FD', GT: '#6EE7B7'
+    };
+    const CONFETTI_COLORS = ['#004BA0','#F5A800','#C8102E','#7B5EA7','#F26522','#0078BC','#ED1B24','#E91E8C','#4A90D9','#27A884','#fff'];
+
+    function vote(team, cardEl) {
+      db.child(team).transaction(c => (c || 0) + 1);
+      document.querySelectorAll('.team-card').forEach(c => {
+        c.classList.add('voted');
+        c.classList.remove('my-pick');
+      });
+      cardEl.classList.remove('voted');
+      cardEl.classList.add('my-pick');
+      spawnConfetti(cardEl, team);
+      showToast(team);
+    }
+
+    db.on("value", snap => {
+      const d = snap.val() || {};
+      let total = 0;
+      TEAMS.forEach(t => total += (d[t] || 0));
+      const max = Math.max(...TEAMS.map(t => d[t] || 0), 1);
+
+      TEAMS.forEach(t => {
+        const v = d[t] || 0;
+        const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+        const barW = ((v / max) * 100);
+        document.getElementById("count-" + t).textContent = v;
+        document.getElementById("bar-"   + t).style.width = barW + "%";
+        document.getElementById("pct-"   + t).textContent = pct + "%";
+        const isLeading = v === max && total > 0 && v > 0;
+        document.getElementById("row-" + t).classList.toggle('leading', isLeading);
+      });
+      document.getElementById("total-num").textContent = total;
+    });
+
+    function showToast(team) {
+      const toast = document.getElementById('toast');
+      const teamSpan = document.getElementById('toast-team');
+      teamSpan.textContent = team;
+      teamSpan.style.color = TEAM_COLORS[team] || '#fff';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function spawnConfetti(origin, team) {
+      const rect = origin.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top  + rect.height / 2;
+
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const angle = (Math.random() * 360);
+        const spread = 120 + Math.random() * 80;
+        const tx = Math.cos(angle * Math.PI / 180) * spread;
+        el.style.cssText = `
+          left: ${cx}px;
+          top:  ${cy}px;
+          background: ${CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]};
+          --tx: ${tx}px;
+          --rot: ${(Math.random() - 0.5) * 540}deg;
+          --dur: ${0.7 + Math.random() * 0.6}s;
+          --delay: ${Math.random() * 0.15}s;
+          width:  ${4 + Math.random() * 8}px;
+          height: ${4 + Math.random() * 8}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        `;
+        document.body.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+      }
+    }
+  </script>
+</body>
+</html>
